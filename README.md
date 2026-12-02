@@ -14,6 +14,26 @@
 The **single consolidated OAuth 2.1 Authorization Server** for the MCP fleet.
 Issuer: `https://mcp-auth.example.com`.
 
+## Provider 1.x configuration
+
+The entrypoint uses `OAuthAuthorizationServer`, since this Worker issues
+tokens for separate resources and hosts no MCP API. Discovery, `/authorize`,
+`/token`, `/register`, and `/health` keep their existing paths.
+
+Before deploying a fork, replace the example issuer and `resources` list in
+`src/worker.ts`. The public example registers `https://resource.example.com`,
+matching the existing test fixtures and sample resource-server hostname. List
+every resource server's exact advertised resource URI, including its path and
+trailing slash. For an existing installation, these must match its stored
+grant audiences; confirm an existing session can refresh and access its
+resource in staging before deployment. No KV rewrite is needed. Unknown
+resources and authorization requests without an explicit resource are refused.
+
+`npm run typecheck` and `npm test` run on pull requests. The tests include the
+bundled Worker and real provider in a local workerd runtime with disposable
+KV, covering discovery, registration, authorization, token exchange, refresh,
+and rejection of missing or unregistered audiences. Deployment remains manual.
+
 ## What it is
 
 Before this, each of the 11 `*-mcp.example.com` Workers was its own OAuth issuer with

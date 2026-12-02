@@ -14,7 +14,7 @@ const baseAuthRequest = {
   resource: "https://resource.example.com",
 };
 
-function request(url = "https://mcp-auth.example.com/authorize") {
+function request(url = "https://mcp-auth.example.com/authorize?resource=https%3A%2F%2Fresource.example.com") {
   return new Request(url, {
     headers: {
       [ACCESS_EMAIL_HEADER]: "operator@example.com",
@@ -26,7 +26,9 @@ function passwordRequest(
   url = "https://mcp-auth.example.com/authorize",
   init: RequestInit = {},
 ) {
-  return new Request(url, init);
+  const target = new URL(url);
+  target.searchParams.set("resource", baseAuthRequest.resource);
+  return new Request(target, init);
 }
 
 function env(overrides: Partial<MockOAuthProvider>, envOverrides: Partial<Env> = {}): Env {

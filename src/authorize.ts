@@ -111,7 +111,9 @@ async function completeAuthorizedRequest(
   // would mint an UNBOUND token valid against every RS sharing the KV. Reject it so no
   // unbound token can ever exist. Verified safe: 14/14 live grants carry a resource —
   // all real MCP clients (Claude/Codex/Grok/Antigravity) send the indicator.
-  if (!oauthReq.resource) {
+  // 1.x selects the sole configured resource when the parameter is absent;
+  // retain this issuer's requirement that clients explicitly name an audience.
+  if (!oauthReq.resource || !new URL(request.url).searchParams.get("resource")) {
     return oauthErrorJson(
       "invalid_target",
       "a resource indicator (RFC 8707) is required to obtain a token from this authorization server.",
